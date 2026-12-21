@@ -3,12 +3,12 @@ from __future__ import annotations
 import sys
 import tempfile
 
-__version__ = '4.9.3'
+__version__ = '4.9.4'
 REQUIREMENTS_TEXT = 'numpy==2.3.5\npandas==2.2.3\nscipy==1.17.0\nstatsmodels==0.15.0\nprophet==1.5.0\ncmdstanpy==1.3.0\nruptures==1.1.10\nscikit-learn==1.8.0\nstreamlit==1.66.0\npycountry==26.2.16\nplotly==7.1.0\n'
 
 
 # ============================================================================
-# config.py: eurohealth
+# Configuration
 # ============================================================================
 
 EU27 = ('AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','EL','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE')
@@ -59,7 +59,7 @@ FACTOR_SPECS = {
 
 
 # ============================================================================
-# data.py: eurohealth
+# Eurostat data retrieval and preparation
 # ============================================================================
 
 import gzip
@@ -373,7 +373,7 @@ def flag_contains(value,codes='bdu'):
 
 
 # ============================================================================
-# forecasting.py: eurohealth
+# Forecasting methods
 # ============================================================================
 
 import logging
@@ -731,7 +731,7 @@ def rolling_series(task):
 
 
 # ============================================================================
-# analysis.py: eurohealth
+# Trend analysis and country comparisons
 # ============================================================================
 
 import numpy as np
@@ -883,7 +883,7 @@ def adjust_pvalues(frame:pd.DataFrame,column='p',output='q',method='fdr_bh'):
 
 
 # ============================================================================
-# spatial.py: eurohealth
+# Spatial analysis and trajectory clustering
 # ============================================================================
 
 import numpy as np
@@ -959,7 +959,7 @@ def cluster_trajectories(panel:pd.DataFrame,mode='shape',stability_runs=100,seed
 
 
 # ============================================================================
-# network.py: eurohealth
+# Temporal networks
 # ============================================================================
 
 import warnings
@@ -1023,7 +1023,7 @@ def predictive_network(panel:pd.DataFrame,lag=1,dmax=1,min_residual_df=8):
 
 
 # ============================================================================
-# robustness.py: eurohealth
+# Sensitivity analyses
 # ============================================================================
 
 import numpy as np
@@ -1109,7 +1109,7 @@ def dispersion_audit(mortality,years,countries=EU27,population=None,resamples=10
 
 
 # ============================================================================
-# export.py: eurohealth
+# Analysis exports
 # ============================================================================
 
 import hashlib
@@ -1185,7 +1185,7 @@ def make_archive(analyses:dict,snapshot_metadata:list[dict]):
 
 
 # ============================================================================
-# reproduce_export.py: dashboard_option_a
+# Panel analyses and archive replay
 # ============================================================================
 
 import argparse
@@ -1524,8 +1524,7 @@ def history_forecast_tables(data,s):
     x=analysis_rates(data,s)
     x=x[x.Cause.eq(s['cause']) & x.Country.isin(set(s['countries'])|{s['country']})]
     changes=within_collection_changes(x)
-    # Keep the original three-model panel. The separate comparison applies the
-    # modern benchmark's eligibility rules and matches the remaining endpoints.
+    # The damped drift comparison uses matched targets eligible for the modern benchmark.
     future,evals,excluded,matched=[],[],[],[]
     modern_first=max(COLLECTION_BREAK,s['years'][0])
     modern_years=set(range(modern_first,s['years'][1]+1))
@@ -2007,12 +2006,18 @@ class CapturedEurostat:
 PREVIOUS_ANALYSIS_RELEASES={
     '4.9.0':{'e23a196e261f18cb5dffef8e6f25a964ff8c0369640592ef01e8b41d24c4482c'},
     '4.9.1':{
-        'd96132fff5d19c1c444b45ee6a7c03d95e1033a2e60800ed01cb5840360c1864',  # Original release
-        '7be8ed608cae3c105fa9f1be92ad0d77f08e8d22d8281b3a13749c66cb18313c',  # GitHub upload with misencoded labels
+        'd96132fff5d19c1c444b45ee6a7c03d95e1033a2e60800ed01cb5840360c1864',
+        '7be8ed608cae3c105fa9f1be92ad0d77f08e8d22d8281b3a13749c66cb18313c',
     },
     '4.9.2':{
-        'f1eff4359d5d1f78aa1f59335a26dfba9c4e2e46136805cb9639271fd1b394d6',  # Original release
-        'de51b4efc831c8513b4942a35e5ce3f26fb0a93e16dfade94dbdad55b5b8293c',  # GitHub upload with CRLF line endings
+        'f1eff4359d5d1f78aa1f59335a26dfba9c4e2e46136805cb9639271fd1b394d6',
+        'de51b4efc831c8513b4942a35e5ce3f26fb0a93e16dfade94dbdad55b5b8293c',
+    },
+    '4.9.3':{
+        '0655bf466be10d5067c0ad42cad41c9742d5967c7efb28490a18e9d07d5fd9b7',
+        '3953b314f2c8257f7fe893ffd4d374874076456fdb3dc9c47cd540dd7437dfa7',
+        '99d48b34db540d3718b13fa81d961dde5fff1fa1e669bc14485d6d7f0194f903',
+        'bec15048005ab7c56bddd84572d52cbe2a2f6e4d49ab34fa14ea4995029bfa0c',
     },
 }
 
@@ -2285,7 +2290,7 @@ CAUSES = {
 
 
 # ============================================================================
-# app.py: dashboard_option_a
+# Streamlit interface
 # ============================================================================
 
 import copy
@@ -3370,7 +3375,7 @@ def render_network(selection):
 
 
 
-# Two-collection views keep the original workspaces and controls.
+# Analyses spanning both Eurostat collections
 def _history_header(selection):
     st.caption(selection.title+' \xb7 '+selection.subtitle)
     st.caption('Both collections contribute to the analysis. The 2010\u20132011 transition is never used as an annual change or lag.')
